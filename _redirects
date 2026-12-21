@@ -1,0 +1,3 @@
+# Cloudflare Pages / Netlify: mọi đường dẫn chưa khớp file tĩnh đều trả app shell.
+# (Ứng dụng dùng HashRouter nên không bắt buộc, quy tắc này giúp các liên kết cũ
+# dạng /tu-vung vẫn mở được thay vì trang 404 của host.)

@@ -1,0 +1,180 @@
+/*
+ * sw.js — Service worker tự viết cho Nói Mỗi Ngày (thay cho Workbox sinh tự động).
+ *
+ * Chiến lược:
+ *  - Điều hướng (HTML): network-first → không có mạng thì trả bản index.html đã cache
+ *    (app shell), không có nữa thì trang offline dự phòng trong file này.
+ *  - fonts.css / fonts / icons / ảnh tĩnh: cache-first, bổ sung nền (stale-while-revalidate
+ *    được thực hiện bằng cách trả cache ngay và cập nhật cache ở hậu cảnh cho fonts.css).
+ *  - JS/CSS đã băm tên trong assets/ + dữ liệu (.json/.webmanifest): stale-while-revalidate
+ *    (HTML và dữ liệu luôn thử mạng trước theo đúng yêu cầu; riêng .json thử mạng trước).
+ *  - Chỉ xử lý GET cùng origin; bỏ qua request._ không cache được (range, consumer...).
+ *
+ * Mọi đường dẫn đều tính theo self.registration.scope nên chạy đúng ở root domain
+ * lẫn subpath (ví dụ GitHub Pages /<repo>/).
+ *
+ * Khi phát hành bản mới: tăng CACHE_VERSION ở dưới — cache cũ theo phiên bản
+ * trước sẽ tự bị xóa ở bước activate, người dùng không cần xóa tay.
+ */
+const CACHE_VERSION = 'noimoiday-v2-20261221';
+const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
+const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
+
+const SCOPE = new URL('./', self.registration.scope).href;
+const url = (path) => new URL(path, SCOPE).href;
+
+// Plugin trong vite.config.ts thay token này bằng danh sách JS/CSS thật của bản build
+// (ví dụ ["./assets/index-AbC.js", ...]) để precache đầy đủ ngay lần cài đầu —
+// offline mở lại được ngay cả khi service worker mới đăng ký ở lần tải đầu.
+// Khi chạy dev (không qua build), token được thay bằng [] ở bước phục vụ nếu cần.
+const PRECACHE_ASSETS = ["./assets/index-DhDaruQ-.css","./assets/index-YTPg0svl.js","./assets/PracticeView-CyCgBWWs.js","./assets/ShadowingView-DxyMxRvR.js","./assets/RoleplayView-DRELDlzD.js","./assets/MockExamView-CHzysBJV.js","./assets/timer-B1BKXWM1.js","./assets/RouletteView-BKBoO8mq.js","./assets/heart-D66KE719.js","./assets/exam-DxV4kTg6.js","./assets/CustomTopicView-DmMF6FeL.js","./assets/ForecastView-DJ1gfA-w.js","./assets/graduation-cap-y7HCTohW.js","./assets/DubbingView-BmkTpNyK.js","./assets/textDiff-CStoVR-_.js","./assets/audioMerge-DktNnNd1.js","./assets/AiEvaluationCard-CYWwV86G.js","./assets/VocabView-BzyrOwVx.js","./assets/keyboard-bTIU_Dj9.js","./assets/shuffle-DKMEmuE5.js","./assets/square-zmyb9fzO.js","./assets/ProgressView-B99flyQo.js","./assets/chevron-up-D-dLeyo6.js","./assets/award-WBfJSHFU.js","./assets/RoadmapView-DoDhrG6O.js","./assets/repeat-B74WgNEp.js","./assets/map-DbQ9_dVW.js","./assets/HistoryView-D1wY1cx9.js","./assets/WordLookup-B3v1oL3r.js","./assets/search-CZyl6LhV.js","./assets/vocabLibrary-CkWq6T-x.js","./assets/audio-DaOazs9t.js","./assets/ai-Czb14Ofc.js","./assets/rotate-ccw-clock-BlvjJ-BR.js","./assets/ErrorReviewView-CM-iy95l.js","./assets/rotate-ccw-B8RevhSI.js","./assets/questions-CiN93Szr.js","./assets/SettingsView-BK_jmNSF.js","./assets/upload-DdhfhMfj.js","./assets/triangle-exclamation-point-B1js6rT7.js","./assets/StudyNotesView-B6RgQJQD.js","./assets/plus-1NChBMto.js","./assets/pencil-D1XAwupL.js","./assets/save-Chu5cM96.js","./assets/bookmark-plus-e-reBAAh.js","./assets/trash-DYGrU8N2.js","./assets/check-DdSSkWfJ.js","./assets/WrappedView-MQPS0u__.js","./assets/circle-exclamation-point-BXew7A5H.js","./assets/PrivacyView-CGRT6Vls.js","./assets/shield-check-CsUVUsjx.js"];
+
+const CORE_PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './fonts.css',
+  './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+];
+
+const OFFLINE_HTML = `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nói Mỗi Ngày — Ngoại tuyến</title></head>
+<body style="font-family:system-ui,sans-serif;padding:2rem;line-height:1.6;color:#0f172a;background:#f8fafc">
+<h1 style="font-size:1.25rem">Bạn đang ngoại tuyến</h1>
+<p>Chưa tải được ứng dụng và cũng chưa có bản đã lưu trong bộ nhớ đệm.</p>
+<p>Hãy kết nối lại mạng rồi tải lại trang — sau lần mở đầu tiên thành công, ứng dụng sẽ luyện được ngoại tuyến.</p>
+</body></html>`;
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  const toPrecache = [...CORE_PRECACHE, ...PRECACHE_ASSETS.map((path) => url(path))];
+  event.waitUntil(
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(toPrecache))
+      .catch(() => undefined), // thiếu 1 file lõi không chặn cài đặt; runtime cache sẽ bổ sung khi dùng
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => !CURRENT_CACHES.includes(key)).map((key) => caches.delete(key))),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function networkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response && (response.ok || response.type === 'opaque')) {
+    cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  // Tra mọi cache (kể cả bản precache ở STATIC_CACHE) — không chỉ cache đích.
+  const cached = await caches.match(request, { ignoreSearch: true, ignoreVary: true });
+  const network = fetch(request)
+    .then((response) => {
+      if (response && response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => undefined);
+  return cached || network;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  let requestUrl;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return;
+  }
+  if (requestUrl.origin !== self.location.origin) return;
+  if (request.headers.has('range')) return;
+
+  const path = requestUrl.pathname;
+
+  // 1) Điều hướng trang (HTML): network-first, fallback app shell đã cache, cuối cùng trang offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      networkFirst(request, STATIC_CACHE).catch(async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        return (
+          (await cache.match(url('./index.html'))) ||
+          (await cache.match(url('./'))) ||
+          new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+        );
+      }),
+    );
+    return;
+  }
+
+  // 2) Fonts chữ + icons + fonts.css: cache-first (fonts.css cũng được làm tươi ở hậu cảnh).
+  if (
+    /\.(woff2?|ttf|otf)$/i.test(path) ||
+    path.includes('/fonts/') ||
+    path.includes('/icons/') ||
+    path.endsWith('/fonts.css')
+  ) {
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(request, { ignoreSearch: true, ignoreVary: true });
+        if (cached) {
+          if (path.endsWith('/fonts.css')) {
+            // Làm tươi fonts.css ở hậu cảnh để lần mở sau luôn mới, nhưng lần này dùng cache.
+            fetch(request)
+              .then((r) => r && r.ok && caches.open(STATIC_CACHE).then((c) => c.put(request, r.clone())))
+              .catch(() => undefined);
+          }
+          return cached;
+        }
+        return cacheFirst(request, STATIC_CACHE);
+      })(),
+    );
+    return;
+  }
+
+  // 3) Dữ liệu (JSON/manifest): network-first như HTML.
+  if (/\.(json|webmanifest)$/i.test(path)) {
+    event.respondWith(networkFirst(request, RUNTIME_CACHE));
+    return;
+  }
+
+  // 4) JS/CSS/ảnh còn lại: stale-while-revalidate (ghi vào STATIC_CACHE — cùng nơi precache —
+  //     để offline dùng lại được ngay; cache này bị dọn theo CACHE_VERSION khi có bản mới).
+  if (/\.(js|css|png|jpg|jpeg|svg|ico|webp|avif)$/i.test(path)) {
+    event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+  }
+});

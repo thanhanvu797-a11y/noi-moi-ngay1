@@ -1,0 +1,19 @@
+# Cloudflare Pages: header cho file tĩnh (định dạng _headers của Cloudflare Pages).
+# - sw.js và index.html: không cache lâu để trình duyệt luôn kiểm tra bản mới.
+# - assets/ đã băm tên: cache lâu 1 năm. fonts/ và icons/ giữ tên cố định:
+#   cache 7 ngày ở tầng host (service worker vẫn cache-first khi đang dùng app).
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
