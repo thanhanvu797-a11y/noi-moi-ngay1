@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liên hệ — Nói Mỗi Ngày</title>
+    <meta name="description" content="Liên hệ và góp ý cho Nói Mỗi Ngày." />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="alternate icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+    <meta property="og:title" content="Liên hệ — Nói Mỗi Ngày" />
+    <meta property="og:description" content="Liên hệ và góp ý cho Nói Mỗi Ngày." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://noi-moi-ngay1.thanhanvu797.workers.dev/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nói Mỗi Ngày — Luyện Nói Tiếng Anh & IELTS Speaking" />
+    <meta name="twitter:description" content="Ứng dụng luyện nói tiếng Anh và IELTS Speaking hằng ngày." />
+    <script>
+      // Chuyển link cũ có dấu # (/#/tu-vung) sang địa chỉ sạch (/tu-vung)
+      // trước khi router khởi động, giữ nguyên query string.
+      (function () {
+        try {
+          var hash = window.location.hash || '';
+          if (hash.indexOf('#/') === 0) {
+            var target = hash.slice(1);
+            if (window.location.search && target.indexOf('?') === -1) {
+              target += window.location.search;
+            }
+            window.history.replaceState(null, '', target);
+          }
+        } catch (e) { /* bỏ qua nếu trình duyệt không hỗ trợ */ }
+      })();
+    </script>
+    <script>
+      // Áp chế độ tối + tùy chỉnh giao diện (tông màu chủ đạo/sắc độ nền) ngay
+      // trước paint đầu tiên, tránh nháy màu mặc định khi mở lại app.
+      // Chỉ đọc lựa chọn đã lưu; App.tsx sẽ đồng bộ lại sau khi khởi động.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('noimoiday_settings_v1') || '{}');
+          var root = document.documentElement;
+          if (s.theme === 'dark' || (s.theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            root.classList.add('dark');
+          }
+          if (s.accent && s.accent !== 'brass') root.dataset.accent = s.accent;
+          if (s.shade && s.shade !== 'paper') root.dataset.shade = s.shade;
+        } catch (e) { /* dữ liệu cũ/hỏng: giữ mặc định */ }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-5Pw1sz4I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-aWbgZuuE.css">
+    <link rel="canonical" href="https://noi-moi-ngay1.thanhanvu797.workers.dev/lien-he" />
+  <meta property="og:url" content="https://noi-moi-ngay1.thanhanvu797.workers.dev/lien-he" />
+</head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-amber-500/25">
+    <div id="root"><section><h1>Liên hệ</h1><p>Góp ý qua GitHub Issues. Email hỗ trợ sẽ công bố khi có tên miền chính thức.</p></section></div>
+  </body>
+</html>
