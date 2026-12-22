@@ -1,5 +1,5 @@
 /*
- * sw.js — Service worker tự viết cho Nói Mỗi Ngày (thay cho Workbox sinh tự động).
+ * sw.js — Service worker tự viết cho My Daily English (thay cho Workbox sinh tự động).
  *
  * Chiến lược:
  *  - Điều hướng (HTML): network-first → không có mạng thì trả bản index.html đã cache
@@ -16,7 +16,7 @@
  * Khi phát hành bản mới: tăng CACHE_VERSION ở dưới — cache cũ theo phiên bản
  * trước sẽ tự bị xóa ở bước activate, người dùng không cần xóa tay.
  */
-const CACHE_VERSION = 'noimoiday-v9-20261222-security';
+const CACHE_VERSION = 'mydailyenglish-v11-20261222-reminders';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
@@ -28,7 +28,7 @@ const url = (path) => new URL(path, SCOPE).href;
 // (ví dụ ["./assets/index-AbC.js", ...]) để precache đầy đủ ngay lần cài đầu —
 // offline mở lại được ngay cả khi service worker mới đăng ký ở lần tải đầu.
 // Khi chạy dev (không qua build), token được thay bằng [] ở bước phục vụ nếu cần.
-const PRECACHE_ASSETS = ["/assets/index-CQqKfS8f.css","/assets/index-C6hfVmO_.js","/assets/PracticeView--rHLRRGN.js","/assets/ShadowingView-BP82qevc.js","/assets/RoleplayView-f1Bq5ixA.js","/assets/MockExamView-D7Zkh8F0.js","/assets/timer-BN7xLgZG.js","/assets/RouletteView-jjOWauME.js","/assets/heart-DhBWNCXY.js","/assets/exam-r6u7UqMI.js","/assets/CustomTopicView-ZAaRVupY.js","/assets/ForecastView-BPRksbdg.js","/assets/DubbingView-C9OGRDa_.js","/assets/textDiff-CStoVR-_.js","/assets/audioMerge-DktNnNd1.js","/assets/AiEvaluationCard-YyZJs308.js","/assets/VocabView-B_9KHNLl.js","/assets/keyboard-bkHzNENP.js","/assets/shuffle-Dlhn1POF.js","/assets/square-B-HtsE-g.js","/assets/ProgressView-CNpbafWg.js","/assets/chevron-up-BeTlai1G.js","/assets/award-D2RnnLzq.js","/assets/RoadmapView-BjaPtgjM.js","/assets/repeat-Rlhi_Flz.js","/assets/HistoryView-NHJGvj28.js","/assets/rotate-ccw-clock-DZT6M2xq.js","/assets/ErrorReviewView-B1gthM1q.js","/assets/questions-CiN93Szr.js","/assets/SettingsView-PBKoO_6n.js","/assets/StudyNotesView-CWpUwbC6.js","/assets/check-B9kkMWto.js","/assets/WrappedView-DuDZLSu5.js","/assets/circle-exclamation-point-Dlb_Ph9G.js","/assets/PrivacyView-CScO803c.js","/assets/ResourcesView-Diz_NcQK.js","/assets/graduation-cap-D36F81Nm.js","/assets/csv-6TuP5RC5.js","/assets/WordLookup-DX_SSgMM.js","/assets/vocabLibrary-CkWq6T-x.js","/assets/audio-BjtENnty.js","/assets/ai-CCoAEayB.js","/assets/upload-D0xriRkF.js","/assets/triangle-exclamation-point-CHhd6qZY.js","/assets/plus-gotFKbwc.js","/assets/pencil-CDf21Bo2.js","/assets/save-EE4WJld8.js","/assets/bookmark-plus-K5qAGneF.js","/assets/trash-CIOrwMy3.js","/assets/IntroView-DoFqzZlK.js","/assets/TermsView-CayeKMTB.js","/assets/ContactView-g3DGRQLt.js","/assets/arrow-left-AQZPhfIY.js","/assets/NotFoundView-CYi0EgK_.js"];
+const PRECACHE_ASSETS = ["/assets/index-C9HhM8l5.css","/assets/index-C4jH0kmF.js","/assets/PracticeView--2osiG7k.js","/assets/SpeakingHubView-B9_VIMzL.js","/assets/ShadowingView-BZJmlhjp.js","/assets/RoleplayView-5SDSwn8K.js","/assets/MockExamView-DgK4IhBi.js","/assets/timer-chbqdv8O.js","/assets/RouletteView-D7HNjNuO.js","/assets/heart-RtAjp7iz.js","/assets/exam-8n8O89wO.js","/assets/CustomTopicView-CZ92tSH7.js","/assets/ForecastView-tDsKcN50.js","/assets/DubbingView-BlIdYINZ.js","/assets/textDiff-CStoVR-_.js","/assets/audioMerge-DktNnNd1.js","/assets/AiEvaluationCard-LAqvxlss.js","/assets/VocabView-1EKoT6j0.js","/assets/keyboard-DLRUi7o5.js","/assets/shuffle-BnPo6oaV.js","/assets/square-DKgOXrvO.js","/assets/ProgressView-BhJo1PSe.js","/assets/chevron-up-BStEFUJK.js","/assets/award-Do5Pw699.js","/assets/RoadmapView-5BgovidL.js","/assets/repeat-Ct6_sTfT.js","/assets/HistoryView--C2HSa9j.js","/assets/rotate-ccw-clock-DI3MRLcN.js","/assets/ErrorReviewView-Vam0_Lo3.js","/assets/questions-CiN93Szr.js","/assets/SettingsView-7haoBpix.js","/assets/RemindersView-cSTl22cY.js","/assets/googleCalendar-OXpOAkHK.js","/assets/StudyNotesView-B3nhLstp.js","/assets/check-Efom6tZN.js","/assets/WrappedView-BYLFvlfv.js","/assets/circle-exclamation-point-fVHEWSFd.js","/assets/PrivacyView-UKIieuhf.js","/assets/ResourcesView-DYh2yKHz.js","/assets/graduation-cap-C_mKkO9d.js","/assets/csv-Ci0RBiAd.js","/assets/WordLookup-J2XoZ6bZ.js","/assets/vocabLibrary-CkWq6T-x.js","/assets/audio-DXchAp-c.js","/assets/ai-BCKawPop.js","/assets/upload-CVz7z6h8.js","/assets/triangle-exclamation-point-Dph3NxJX.js","/assets/plus-DqupH-d9.js","/assets/pencil-DjzU2XKJ.js","/assets/save-DIZrzQIq.js","/assets/bookmark-plus-BQ35BAs8.js","/assets/trash-CDOSPwq-.js","/assets/IntroView-CiU6L11G.js","/assets/TermsView-TQkvb0j5.js","/assets/ContactView-DNtE7V3B.js","/assets/arrow-left-r0hFfvdm.js","/assets/NotFoundView-g6cEbaKj.js"];
 
 const CORE_PRECACHE = [
   '/',
@@ -44,7 +44,7 @@ const CORE_PRECACHE = [
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nói Mỗi Ngày — Ngoại tuyến</title></head>
+<title>My Daily English — Ngoại tuyến</title></head>
 <body style="font-family:system-ui,sans-serif;padding:2rem;line-height:1.6;color:#0f172a;background:#f8fafc">
 <h1 style="font-size:1.25rem">Bạn đang ngoại tuyến</h1>
 <p>Chưa tải được ứng dụng và cũng chưa có bản đã lưu trong bộ nhớ đệm.</p>
