@@ -16,7 +16,7 @@
  * Khi phát hành bản mới: tăng CACHE_VERSION ở dưới — cache cũ theo phiên bản
  * trước sẽ tự bị xóa ở bước activate, người dùng không cần xóa tay.
  */
-const CACHE_VERSION = 'noimoiday-v8-20261222-stitch-ui';
+const CACHE_VERSION = 'noimoiday-v7-20261222-cleanurl';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
@@ -28,19 +28,19 @@ const url = (path) => new URL(path, SCOPE).href;
 // (ví dụ ["./assets/index-AbC.js", ...]) để precache đầy đủ ngay lần cài đầu —
 // offline mở lại được ngay cả khi service worker mới đăng ký ở lần tải đầu.
 // Khi chạy dev (không qua build), token được thay bằng [] ở bước phục vụ nếu cần.
-const PRECACHE_ASSETS = ["./assets/index-aWbgZuuE.css","./assets/index-CEyC-1pK.js","./assets/PracticeView-CeXakFX9.js","./assets/ShadowingView-DqjDwKKR.js","./assets/RoleplayView-DcSZ53Kb.js","./assets/MockExamView-B1uRUdRV.js","./assets/timer-B79rJ08U.js","./assets/RouletteView-B2azM4F5.js","./assets/heart-CkEjRi3v.js","./assets/exam-wJhKm9PP.js","./assets/CustomTopicView-CFA67vVV.js","./assets/ForecastView-BteAF1g6.js","./assets/DubbingView-W38iBE-5.js","./assets/textDiff-CStoVR-_.js","./assets/audioMerge-DktNnNd1.js","./assets/AiEvaluationCard-CU7zJGgo.js","./assets/VocabView-C9idD7pB.js","./assets/keyboard-UT0NgTYt.js","./assets/shuffle-DPrZ7z_C.js","./assets/square-BKCajjnT.js","./assets/ProgressView-DU0ADa-v.js","./assets/chevron-up-CtIGxGrx.js","./assets/award-KSwzReNY.js","./assets/RoadmapView-BL0xl-sS.js","./assets/repeat-l4Y6_Hy9.js","./assets/HistoryView-DJonzL6p.js","./assets/rotate-ccw-clock-CANPjr7L.js","./assets/ErrorReviewView-D4yp8XTk.js","./assets/questions-CiN93Szr.js","./assets/SettingsView-Do14B7tw.js","./assets/StudyNotesView-CAwpkKrs.js","./assets/check-Vygs5ZQs.js","./assets/WrappedView-dwQwOAtv.js","./assets/circle-exclamation-point-BvY1GZiy.js","./assets/PrivacyView-CgRZvsxg.js","./assets/ResourcesView-B7fSztYZ.js","./assets/graduation-cap-BGxRG3xp.js","./assets/csv-SoGvB54-.js","./assets/WordLookup-ClPcKHKK.js","./assets/vocabLibrary-CkWq6T-x.js","./assets/audio-uVytU65S.js","./assets/ai-BAYoG86h.js","./assets/upload-Bx6RuCq5.js","./assets/triangle-exclamation-point-DbTtdtKK.js","./assets/plus-CFVdMIrm.js","./assets/pencil-ChVpJ38H.js","./assets/save-B0Id_Fu2.js","./assets/bookmark-plus-Bls1VMdJ.js","./assets/trash-CYsbSsGo.js"];
+const PRECACHE_ASSETS = ["/assets/index-aWbgZuuE.css","/assets/index-DF49Auhh.js","/assets/PracticeView-ygUqU4uz.js","/assets/ShadowingView-DZt8ppUA.js","/assets/RoleplayView-CSn0cJho.js","/assets/MockExamView-BQp1VSgm.js","/assets/timer-jD9I9a-4.js","/assets/RouletteView-CuHGOSlh.js","/assets/heart-Bg6hDyQo.js","/assets/exam-br-cbKWw.js","/assets/CustomTopicView-_lmDz5vB.js","/assets/ForecastView-FlhmMgAz.js","/assets/DubbingView-CThXL9-7.js","/assets/textDiff-CStoVR-_.js","/assets/audioMerge-DktNnNd1.js","/assets/AiEvaluationCard-DTQOmPUs.js","/assets/VocabView-CEhC7QuS.js","/assets/keyboard-BlsQEJ95.js","/assets/shuffle-C6FgdcsI.js","/assets/square-CsEWlffZ.js","/assets/ProgressView-C0KSQ5DD.js","/assets/chevron-up-C9-gDuWI.js","/assets/award-CWgvoMGP.js","/assets/RoadmapView-BiYpDoXe.js","/assets/repeat-mI8RhWo3.js","/assets/HistoryView-54KibcTa.js","/assets/rotate-ccw-clock-B-LQdAKH.js","/assets/ErrorReviewView-CYcjFjJE.js","/assets/questions-CiN93Szr.js","/assets/SettingsView-DQZvk_aJ.js","/assets/StudyNotesView-Dz1TRZaL.js","/assets/check-Z5J-6z-A.js","/assets/WrappedView-BMVizz8P.js","/assets/circle-exclamation-point-Bi6sYhpc.js","/assets/PrivacyView-BT8JykDU.js","/assets/ResourcesView-BsC9Wjxp.js","/assets/graduation-cap-BN42F88z.js","/assets/csv-BvjbA4vf.js","/assets/WordLookup-C7UetIbm.js","/assets/vocabLibrary-CkWq6T-x.js","/assets/audio-BzS1DGME.js","/assets/ai-CI6q4Cwk.js","/assets/upload-iXdH_REV.js","/assets/triangle-exclamation-point-BU_MpTRi.js","/assets/plus-akEx21pQ.js","/assets/pencil-BKGQnOmZ.js","/assets/save-Ba9Z_EdY.js","/assets/bookmark-plus-DF5IlETQ.js","/assets/trash-BdjN529p.js"];
 
 const CORE_PRECACHE = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './fonts.css',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/fonts.css',
+  '/icons/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/apple-touch-icon.png',
 ];
 
 const OFFLINE_HTML = `<!doctype html>
@@ -142,8 +142,8 @@ self.addEventListener('fetch', (event) => {
       networkFirst(request, STATIC_CACHE).catch(async () => {
         const cache = await caches.open(STATIC_CACHE);
         return (
-          (await cache.match(url('./index.html'))) ||
-          (await cache.match(url('./'))) ||
+          (await cache.match(url('/index.html'))) ||
+          (await cache.match(url('/'))) ||
           new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
         );
       }),

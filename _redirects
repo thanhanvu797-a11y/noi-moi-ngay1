@@ -1,4 +1,5 @@
-# Ứng dụng dùng HashRouter (/#/tu-vung, /#/tai-lieu...) nên không cần rewrite
-# cho mọi đường dẫn. Trên Cloudflare Workers, SPA fallback được cấu hình bằng
+# Ứng dụng dùng BrowserRouter (địa chỉ sạch /tu-vung, /luyen-noi...).
+# Trên Cloudflare Workers, SPA fallback được cấu hình bằng
 # "not_found_handling": "single-page-application" trong wrangler.jsonc.
-# (Quy tắc /* /index.html 200 của Cloudflare Pages gây lỗi vòng lặp trên Workers.)
+# Workers bỏ qua file này. Nếu deploy lên Cloudflare Pages/Netlify, bỏ comment dòng dưới:
+# /* /index.html 200

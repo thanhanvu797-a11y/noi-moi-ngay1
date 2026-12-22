@@ -9,11 +9,27 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-    <link rel="alternate icon" href="./icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="alternate icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <script>
+      // Chuyển link cũ có dấu # (/#/tu-vung) sang địa chỉ sạch (/tu-vung)
+      // trước khi router khởi động, giữ nguyên query string.
+      (function () {
+        try {
+          var hash = window.location.hash || '';
+          if (hash.indexOf('#/') === 0) {
+            var target = hash.slice(1);
+            if (window.location.search && target.indexOf('?') === -1) {
+              target += window.location.search;
+            }
+            window.history.replaceState(null, '', target);
+          }
+        } catch (e) { /* bỏ qua nếu trình duyệt không hỗ trợ */ }
+      })();
+    </script>
     <script>
       // Áp chế độ tối + tùy chỉnh giao diện (tông màu chủ đạo/sắc độ nền) ngay
       // trước paint đầu tiên, tránh nháy màu mặc định khi mở lại app.
@@ -30,8 +46,8 @@
         } catch (e) { /* dữ liệu cũ/hỏng: giữ mặc định */ }
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CEyC-1pK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-aWbgZuuE.css">
+    <script type="module" crossorigin src="/assets/index-DF49Auhh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-aWbgZuuE.css">
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-amber-500/25">
     <div id="root"></div>
