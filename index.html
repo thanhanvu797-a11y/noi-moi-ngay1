@@ -14,10 +14,26 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./fonts.css" />
-    <script type="module" crossorigin src="./assets/index-YTPg0svl.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DhDaruQ-.css">
+    <script>
+      // Áp chế độ tối + tùy chỉnh giao diện (tông màu chủ đạo/sắc độ nền) ngay
+      // trước paint đầu tiên, tránh nháy màu mặc định khi mở lại app.
+      // Chỉ đọc lựa chọn đã lưu; App.tsx sẽ đồng bộ lại sau khi khởi động.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('noimoiday_settings_v1') || '{}');
+          var root = document.documentElement;
+          if (s.theme === 'dark' || (s.theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            root.classList.add('dark');
+          }
+          if (s.accent && s.accent !== 'brass') root.dataset.accent = s.accent;
+          if (s.shade && s.shade !== 'paper') root.dataset.shade = s.shade;
+        } catch (e) { /* dữ liệu cũ/hỏng: giữ mặc định */ }
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-CEyC-1pK.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-aWbgZuuE.css">
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-blue-500/20">
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-amber-500/25">
     <div id="root"></div>
   </body>
 </html>

@@ -1,3 +1,4 @@
-# Cloudflare Pages / Netlify: mọi đường dẫn chưa khớp file tĩnh đều trả app shell.
-# (Ứng dụng dùng HashRouter nên không bắt buộc, quy tắc này giúp các liên kết cũ
-# dạng /tu-vung vẫn mở được thay vì trang 404 của host.)
+# Ứng dụng dùng HashRouter (/#/tu-vung, /#/tai-lieu...) nên không cần rewrite
+# cho mọi đường dẫn. Trên Cloudflare Workers, SPA fallback được cấu hình bằng
+# "not_found_handling": "single-page-application" trong wrangler.jsonc.
+# (Quy tắc /* /index.html 200 của Cloudflare Pages gây lỗi vòng lặp trên Workers.)

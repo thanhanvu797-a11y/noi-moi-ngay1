@@ -16,7 +16,7 @@
  * Khi phát hành bản mới: tăng CACHE_VERSION ở dưới — cache cũ theo phiên bản
  * trước sẽ tự bị xóa ở bước activate, người dùng không cần xóa tay.
  */
-const CACHE_VERSION = 'noimoiday-v2-20261221';
+const CACHE_VERSION = 'noimoiday-v8-20261222-stitch-ui';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
@@ -28,7 +28,7 @@ const url = (path) => new URL(path, SCOPE).href;
 // (ví dụ ["./assets/index-AbC.js", ...]) để precache đầy đủ ngay lần cài đầu —
 // offline mở lại được ngay cả khi service worker mới đăng ký ở lần tải đầu.
 // Khi chạy dev (không qua build), token được thay bằng [] ở bước phục vụ nếu cần.
-const PRECACHE_ASSETS = ["./assets/index-DhDaruQ-.css","./assets/index-YTPg0svl.js","./assets/PracticeView-CyCgBWWs.js","./assets/ShadowingView-DxyMxRvR.js","./assets/RoleplayView-DRELDlzD.js","./assets/MockExamView-CHzysBJV.js","./assets/timer-B1BKXWM1.js","./assets/RouletteView-BKBoO8mq.js","./assets/heart-D66KE719.js","./assets/exam-DxV4kTg6.js","./assets/CustomTopicView-DmMF6FeL.js","./assets/ForecastView-DJ1gfA-w.js","./assets/graduation-cap-y7HCTohW.js","./assets/DubbingView-BmkTpNyK.js","./assets/textDiff-CStoVR-_.js","./assets/audioMerge-DktNnNd1.js","./assets/AiEvaluationCard-CYWwV86G.js","./assets/VocabView-BzyrOwVx.js","./assets/keyboard-bTIU_Dj9.js","./assets/shuffle-DKMEmuE5.js","./assets/square-zmyb9fzO.js","./assets/ProgressView-B99flyQo.js","./assets/chevron-up-D-dLeyo6.js","./assets/award-WBfJSHFU.js","./assets/RoadmapView-DoDhrG6O.js","./assets/repeat-B74WgNEp.js","./assets/map-DbQ9_dVW.js","./assets/HistoryView-D1wY1cx9.js","./assets/WordLookup-B3v1oL3r.js","./assets/search-CZyl6LhV.js","./assets/vocabLibrary-CkWq6T-x.js","./assets/audio-DaOazs9t.js","./assets/ai-Czb14Ofc.js","./assets/rotate-ccw-clock-BlvjJ-BR.js","./assets/ErrorReviewView-CM-iy95l.js","./assets/rotate-ccw-B8RevhSI.js","./assets/questions-CiN93Szr.js","./assets/SettingsView-BK_jmNSF.js","./assets/upload-DdhfhMfj.js","./assets/triangle-exclamation-point-B1js6rT7.js","./assets/StudyNotesView-B6RgQJQD.js","./assets/plus-1NChBMto.js","./assets/pencil-D1XAwupL.js","./assets/save-Chu5cM96.js","./assets/bookmark-plus-e-reBAAh.js","./assets/trash-DYGrU8N2.js","./assets/check-DdSSkWfJ.js","./assets/WrappedView-MQPS0u__.js","./assets/circle-exclamation-point-BXew7A5H.js","./assets/PrivacyView-CGRT6Vls.js","./assets/shield-check-CsUVUsjx.js"];
+const PRECACHE_ASSETS = ["./assets/index-aWbgZuuE.css","./assets/index-CEyC-1pK.js","./assets/PracticeView-CeXakFX9.js","./assets/ShadowingView-DqjDwKKR.js","./assets/RoleplayView-DcSZ53Kb.js","./assets/MockExamView-B1uRUdRV.js","./assets/timer-B79rJ08U.js","./assets/RouletteView-B2azM4F5.js","./assets/heart-CkEjRi3v.js","./assets/exam-wJhKm9PP.js","./assets/CustomTopicView-CFA67vVV.js","./assets/ForecastView-BteAF1g6.js","./assets/DubbingView-W38iBE-5.js","./assets/textDiff-CStoVR-_.js","./assets/audioMerge-DktNnNd1.js","./assets/AiEvaluationCard-CU7zJGgo.js","./assets/VocabView-C9idD7pB.js","./assets/keyboard-UT0NgTYt.js","./assets/shuffle-DPrZ7z_C.js","./assets/square-BKCajjnT.js","./assets/ProgressView-DU0ADa-v.js","./assets/chevron-up-CtIGxGrx.js","./assets/award-KSwzReNY.js","./assets/RoadmapView-BL0xl-sS.js","./assets/repeat-l4Y6_Hy9.js","./assets/HistoryView-DJonzL6p.js","./assets/rotate-ccw-clock-CANPjr7L.js","./assets/ErrorReviewView-D4yp8XTk.js","./assets/questions-CiN93Szr.js","./assets/SettingsView-Do14B7tw.js","./assets/StudyNotesView-CAwpkKrs.js","./assets/check-Vygs5ZQs.js","./assets/WrappedView-dwQwOAtv.js","./assets/circle-exclamation-point-BvY1GZiy.js","./assets/PrivacyView-CgRZvsxg.js","./assets/ResourcesView-B7fSztYZ.js","./assets/graduation-cap-BGxRG3xp.js","./assets/csv-SoGvB54-.js","./assets/WordLookup-ClPcKHKK.js","./assets/vocabLibrary-CkWq6T-x.js","./assets/audio-uVytU65S.js","./assets/ai-BAYoG86h.js","./assets/upload-Bx6RuCq5.js","./assets/triangle-exclamation-point-DbTtdtKK.js","./assets/plus-CFVdMIrm.js","./assets/pencil-ChVpJ38H.js","./assets/save-B0Id_Fu2.js","./assets/bookmark-plus-Bls1VMdJ.js","./assets/trash-CYsbSsGo.js"];
 
 const CORE_PRECACHE = [
   './',
@@ -58,8 +58,18 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(toPrecache))
-      .catch(() => undefined), // thiếu 1 file lõi không chặn cài đặt; runtime cache sẽ bổ sung khi dùng
+      .then(async (cache) => {
+        // Cache TỪNG file thay cho cache.addAll ("tất cả hoặc không gì cả"):
+        // một asset thiếu (vd icon đổi tên sau build lại) không được làm hỏng
+        // toàn bộ precache — phần còn lại vẫn giúp app mở ngoại tuyến ngay,
+        // runtime cache sẽ bổ sung các file còn thiếu khi dùng.
+        const results = await Promise.allSettled(toPrecache.map((u) => cache.add(u)));
+        const failed = results.filter((r) => r.status === 'rejected').length;
+        if (failed > 0) {
+          console.warn(`[sw] Bỏ qua ${failed}/${toPrecache.length} file không precache được; sẽ bổ sung bởi runtime cache.`);
+        }
+      })
+      .catch(() => undefined),
   );
 });
 
