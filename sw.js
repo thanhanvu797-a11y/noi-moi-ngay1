@@ -6,8 +6,8 @@
  *    (app shell), không có nữa thì trang offline dự phòng trong file này.
  *  - fonts.css / fonts / icons / ảnh tĩnh: cache-first, bổ sung nền (stale-while-revalidate
  *    được thực hiện bằng cách trả cache ngay và cập nhật cache ở hậu cảnh cho fonts.css).
- *  - JS/CSS đã băm tên trong assets/ + dữ liệu (.json/.webmanifest): stale-while-revalidate
- *    (HTML và dữ liệu luôn thử mạng trước theo đúng yêu cầu; riêng .json thử mạng trước).
+ *  - JS/CSS đã băm tên trong assets/: cache-first (vẫn kiểm tra MIME type để tránh cache HTML fallback).
+ *  - Dữ liệu (.json/.webmanifest) và điều hướng HTML: network-first.
  *  - Chỉ xử lý GET cùng origin; bỏ qua request._ không cache được (range, consumer...).
  *
  * Mọi đường dẫn đều tính theo self.registration.scope nên chạy đúng ở root domain
@@ -16,7 +16,7 @@
  * Khi phát hành bản mới: tăng CACHE_VERSION ở dưới — cache cũ theo phiên bản
  * trước sẽ tự bị xóa ở bước activate, người dùng không cần xóa tay.
  */
-const CACHE_VERSION = 'mydailyenglish-v14-20261224-asset-mime';
+const CACHE_VERSION = 'mydailyenglish-v15-20261224-fixes-resources';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE];
@@ -28,7 +28,7 @@ const url = (path) => new URL(path, SCOPE).href;
 // (ví dụ ["./assets/index-AbC.js", ...]) để precache đầy đủ ngay lần cài đầu —
 // offline mở lại được ngay cả khi service worker mới đăng ký ở lần tải đầu.
 // Khi chạy dev (không qua build), token được thay bằng [] ở bước phục vụ nếu cần.
-const PRECACHE_ASSETS = ["/assets/index-pAi7s9Df.css","/assets/index-Cx1ucTlA.js","/assets/GoalsView-C-CCQzPV.js","/assets/PracticeView-CmPaLmLL.js","/assets/SpeakingHubView-VG27GL85.js","/assets/ShadowingView-D11PkPBh.js","/assets/RoleplayView-E0Qzn5JM.js","/assets/MockExamView-BKH9GL6a.js","/assets/timer-BBedHGvz.js","/assets/RouletteView-CjKfIshk.js","/assets/heart-BoLniv1R.js","/assets/exam-BXcHOLQI.js","/assets/CustomTopicView-C9xDguyk.js","/assets/ForecastView-5wIfgqAW.js","/assets/DubbingView-BUiq84nx.js","/assets/textDiff-CStoVR-_.js","/assets/audioMerge-DktNnNd1.js","/assets/AiEvaluationCard-DI63Lz12.js","/assets/VocabView-BYpT-yuz.js","/assets/keyboard-BVuzercO.js","/assets/square-C0535kJR.js","/assets/ProgressView-hBtP0hUf.js","/assets/chevron-up-0K6YqADx.js","/assets/award-DtsveqcH.js","/assets/RoadmapView-RwU5zuw1.js","/assets/repeat-BYmUMCRT.js","/assets/chevron-right-BYs7W04M.js","/assets/HistoryView-DxpPd0qs.js","/assets/rotate-ccw-clock-CGZ2D0qr.js","/assets/ErrorReviewView-DX0jPvRd.js","/assets/questions-CiN93Szr.js","/assets/SettingsView-BcgH_E6P.js","/assets/RemindersView-gjVqHzYw.js","/assets/StudyNotesView-BOAaQo1u.js","/assets/check-CKTdbmvp.js","/assets/WrappedView-ieCQoX15.js","/assets/circle-exclamation-point-DJUCmOyU.js","/assets/PrivacyView-DwZ7xJdA.js","/assets/ResourcesView-Dkj6NBmS.js","/assets/graduation-cap-BYfwdGip.js","/assets/csv-CnmMvDrk.js","/assets/WordLookup-cOuLawQi.js","/assets/vocabLibrary-CkWq6T-x.js","/assets/audio-CwJSoTgo.js","/assets/ai-D4raxQG2.js","/assets/upload-54gp-rOH.js","/assets/triangle-exclamation-point-BBcOWHeR.js","/assets/pencil-BvVEaLri.js","/assets/save-DHYPLoPT.js","/assets/bookmark-plus-CTAm5pHQ.js","/assets/PageToc-DayHbZFN.js","/assets/trash-DOIA5OXG.js","/assets/plus-CXz85xrm.js","/assets/IntroView-9K0RnaC5.js","/assets/TermsView-CoXuaslW.js","/assets/ContactView-G3CtZ20X.js","/assets/arrow-left-KhWrbMCF.js","/assets/NotFoundView-D13M49YL.js"];
+const PRECACHE_ASSETS = ["/assets/index-pAi7s9Df.css","/assets/index-d082be59.js","/assets/GoalsView-C-CCQzPV.js","/assets/PracticeView-CmPaLmLL.js","/assets/SpeakingHubView-VG27GL85.js","/assets/ShadowingView-5a9ee9b8.js","/assets/RoleplayView-E0Qzn5JM.js","/assets/MockExamView-BKH9GL6a.js","/assets/timer-BBedHGvz.js","/assets/RouletteView-CjKfIshk.js","/assets/heart-BoLniv1R.js","/assets/exam-BXcHOLQI.js","/assets/CustomTopicView-C9xDguyk.js","/assets/ForecastView-0f26091e.js","/assets/DubbingView-75214565.js","/assets/textDiff-CStoVR-_.js","/assets/audioMerge-DktNnNd1.js","/assets/AiEvaluationCard-DI63Lz12.js","/assets/VocabView-BYpT-yuz.js","/assets/keyboard-BVuzercO.js","/assets/square-C0535kJR.js","/assets/ProgressView-hBtP0hUf.js","/assets/chevron-up-0K6YqADx.js","/assets/award-DtsveqcH.js","/assets/RoadmapView-RwU5zuw1.js","/assets/repeat-BYmUMCRT.js","/assets/chevron-right-BYs7W04M.js","/assets/HistoryView-DxpPd0qs.js","/assets/rotate-ccw-clock-CGZ2D0qr.js","/assets/ErrorReviewView-DX0jPvRd.js","/assets/questions-CiN93Szr.js","/assets/SettingsView-497b6d3c.js","/assets/RemindersView-gjVqHzYw.js","/assets/StudyNotesView-BOAaQo1u.js","/assets/check-CKTdbmvp.js","/assets/WrappedView-ieCQoX15.js","/assets/circle-exclamation-point-DJUCmOyU.js","/assets/PrivacyView-DwZ7xJdA.js","/assets/ResourcesView-b900c693.js","/assets/graduation-cap-BYfwdGip.js","/assets/csv-CnmMvDrk.js","/assets/WordLookup-cOuLawQi.js","/assets/vocabLibrary-CkWq6T-x.js","/assets/audio-CwJSoTgo.js","/assets/ai-D4raxQG2.js","/assets/upload-54gp-rOH.js","/assets/triangle-exclamation-point-BBcOWHeR.js","/assets/pencil-BvVEaLri.js","/assets/save-DHYPLoPT.js","/assets/bookmark-plus-CTAm5pHQ.js","/assets/PageToc-DayHbZFN.js","/assets/trash-DOIA5OXG.js","/assets/plus-CXz85xrm.js","/assets/IntroView-9K0RnaC5.js","/assets/TermsView-CoXuaslW.js","/assets/ContactView-G3CtZ20X.js","/assets/arrow-left-KhWrbMCF.js","/assets/NotFoundView-D13M49YL.js"];
 
 const CORE_PRECACHE = [
   '/',
@@ -132,19 +132,6 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  // Tra mọi cache (kể cả bản precache ở STATIC_CACHE) — không chỉ cache đích.
-  const cached = await caches.match(request, { ignoreSearch: true, ignoreVary: true });
-  const network = fetch(request)
-    .then((response) => {
-      if (response && response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => undefined);
-  return cached || network;
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -205,10 +192,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4) JS/CSS/ảnh còn lại: ưu tiên mạng (network-first) để luôn lấy bản mới nhất;
-  //     chỉ dùng cache khi offline (fallback). Tránh phục vụ chunk cũ khi chuyển trang.
-  //     Với JS/CSS, phản hồi HTML fallback (sai MIME) bị coi như lỗi mạng và dùng
-  //     bản cache hợp lệ nếu có.
+  // 4) JS/CSS đã băm tên trong /assets/: cache-first (tải nhanh ngay cả mạng yếu),
+  //     vẫn kiểm tra MIME type để không cache/phục vụ trang HTML fallback.
+  if (/^\/assets\/.+\.(js|css)$/i.test(path)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
+        if (cached && isAssetContentOk(request.url, cached)) return cached;
+        const response = await fetch(request);
+        if (isAssetContentOk(request.url, response) && !response.redirected) {
+          cache.put(request, response.clone()).catch(() => undefined);
+        }
+        return response;
+      })(),
+    );
+    return;
+  }
+
+  // 5) JS/CSS/ảnh còn lại ngoài /assets/: network-first để luôn lấy bản mới khi có mạng.
   if (/\.(js|css|png|jpg|jpeg|svg|ico|webp|avif)$/i.test(path)) {
     event.respondWith(
       (async () => {
@@ -222,7 +224,6 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           }
-          // Mạng trả về HTML fallback cho một file JS/CSS → thử bản đã cache.
           const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
           if (cached && isAssetContentOk(request.url, cached)) return cached;
           return response;
