@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://noi-moi-ngay1.thanhanvu797.workers.dev/sitemap.xml
+Sitemap: https://mydailyenglish.thanhanvu797.workers.dev/sitemap.xml
